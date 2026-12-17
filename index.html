@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paris → Nice, la prépa</title>
+<meta name="claude:search" content="Tableau de bord public d'une préparation au triathlon longue distance, du marathon de Paris à l'IRONMAN de Nice. Comptes à rebours, cumuls de natation, vélo et course, graphiques de volume hebdomadaire, d'allure et de puissance, et liste des compétitions. Page sombre et sportive, chiffres arrêtés chaque dimanche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0f14;--panel:#121820;--line:#232d3a;--fg:#e8edf2;--mut:#8a97a6;--nat:#3fb8f0;--velo:#5ad48a;--cap:#ff5a6e;--renfo:#e8dd5a;--autre:#7d8a99}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,48px) clamp(16px,3vw,40px) 48px}
+.num,.big,h1,h2,.v{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.who{color:var(--mut);font-size:15px;margin:0 0 8px}
+h1{font-size:clamp(52px,10vw,112px);font-weight:800;line-height:.95;letter-spacing:-.01em;margin:0}
+h1 span{color:var(--mut);font-weight:500}
+.lead{color:var(--mut);font-size:17px;max-width:62ch;margin:14px 0 0}
+.lead b{color:var(--fg);font-weight:600}
+.cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:30px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative}
+.cdc .lbl{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:14px}
+.cdc .lbl b{color:var(--fg);font-weight:600}
+.big{font-size:clamp(72px,12vw,128px);font-weight:800;line-height:.9;margin-top:10px;display:block}
+.big small{font-size:20px;color:var(--mut);font-weight:500;margin-left:8px}
+.cdc .sub{color:var(--mut);font-size:14px;margin-top:10px}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+#bar-paris i{background:var(--cap)}#bar-nice i{background:linear-gradient(90deg,var(--nat),var(--velo),var(--cap))}
+.cum{margin-top:14px;padding:6px 20px}
+.cum .row{display:grid;grid-template-columns:170px repeat(4,minmax(0,1fr));gap:10px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+.cum .hd{border-top:0;padding:12px 0 2px}
+.cum .hd span{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cum .lb{font-size:13px;color:var(--mut)}
+.cum .lb b{display:block;color:var(--fg);font-size:16px;font-weight:600}
+.cum .v{font-size:24px;font-weight:700}
+.cum .main .v{font-size:clamp(30px,4.4vw,44px)}
+.cum .v small{font-size:14px;color:var(--mut);font-weight:500;margin-left:3px}
+@media(max-width:600px){.cum .row{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cum .lb,.cum .hd .sp{grid-column:1/-1}.cum .hd .sp{display:none}.cum .hd span{font-size:12px}.cum .v{font-size:19px}.cum .main .v{font-size:24px}}
+section{margin-top:52px}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;line-height:1.05;margin:0 0 6px}
+.note{color:var(--mut);font-size:15px;margin:0 0 14px;max-width:72ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 28px}
+.two section{margin-top:0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:0 0 10px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.leg i.ln{height:2px;border-radius:0}
+.chart{position:relative;width:100%;min-height:240px}
+.chart svg{display:block;overflow:visible}
+.chart text{fill:var(--mut);font-size:12px;font-family:Barlow,sans-serif}
+.chart .grid line{stroke:var(--line)}.chart .grid path,.chart .ax path{display:none}
+.mk line{stroke:var(--fg);stroke-dasharray:2 3;opacity:.4}
+.chart .mk text{fill:var(--fg);font-size:11px;font-weight:600}
+.chart .mk.test line{stroke:var(--mut)}.chart .mk.test text{fill:var(--mut);font-weight:500}
+.tip{position:absolute;pointer-events:none;background:#1d2633;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none}
+.tip div{display:flex;justify-content:space-between;gap:14px}.tip span:first-child{color:var(--mut)}
+.races{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.race{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px}
+.race .d{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;line-height:1;text-align:center}
+.race .d small{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-top:3px}
+.race b{font-weight:600;font-size:16px}
+.race p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.race .sp{display:flex;gap:5px;margin-top:6px}
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="who">Axel · triathlon longue distance</p>
+  <h1>Paris <span>→</span> Nice</h1>
+  <p class="lead">Premier triathlon en juillet 2025. Prochains rendez-vous : le <b>Marathon de Paris</b> le 4 avril 2027, puis l'<b>IRONMAN de Nice</b> le 12 septembre 2027 : 3,8 km de nage, 180 km de vélo et 2 400 m de dénivelé, un marathon pour finir.</p>
+  <div class="cd">
+    <div class="card cdc"><div class="lbl"><b>Marathon de Paris</b><span>4 avril 2027</span></div><span class="big"><span id="cd-paris">—</span><small>jours</small></span><div class="sub">42,2 km</div><div class="bar" id="bar-paris"><i></i></div></div>
+    <div class="card cdc"><div class="lbl"><b>IRONMAN France Nice</b><span>12 septembre 2027</span></div><span class="big"><span id="cd-nice">—</span><small>jours</small></span><div class="sub">3,8 km · 180 km · 42,2 km</div><div class="bar" id="bar-nice"><i></i></div></div>
+  </div>
+  <div class="card cum" id="cum"></div>
+</header>
+
+<section>
+  <h2>Volume d'entraînement, semaine par semaine</h2>
+  <p class="note">Heures par semaine et par sport depuis juillet 2025. Les traits verticaux marquent les compétitions.</p>
+  <div class="leg"><span><i style="background:var(--nat)"></i>Natation</span><span><i style="background:var(--velo)"></i>Vélo</span><span><i style="background:var(--cap)"></i>Course à pied</span><span><i style="background:var(--renfo)"></i>Renfo</span><span><i style="background:var(--autre)"></i>Autres sports</span></div>
+  <div class="card"><div class="chart" id="ch-volume"></div></div>
+</section>
+
+<section>
+  <h2>Course à pied</h2>
+  <p class="note">Kilomètres par semaine, avec la plus longue sortie de chaque semaine.</p>
+  <div class="leg"><span><i style="background:var(--cap)"></i>km par semaine</span><span><i style="background:var(--fg);border-radius:50%"></i>Plus longue sortie</span></div>
+  <div class="card"><div class="chart" id="ch-cap"></div></div>
+</section>
+
+<section>
+  <h2>Allure en endurance fondamentale</h2>
+  <p class="note">Sorties faciles de 5 km et plus. Plus le point est haut, plus l'allure est rapide pour un même effort. La ligne suit la médiane des 5 dernières sorties.</p>
+  <div class="leg"><span><i style="background:var(--cap);border-radius:50%"></i>Une sortie (taille = distance)</span><span><i class="ln" style="background:var(--fg)"></i>Tendance</span></div>
+  <div class="card"><div class="chart" id="ch-ef"></div></div>
+</section>
+
+<section class="two">
+  <section>
+    <h2>Natation</h2>
+    <p class="note">Kilomètres nagés par semaine, piscine et eau libre.</p>
+    <div class="card"><div class="chart" id="ch-nat"></div></div>
+  </section>
+  <section>
+    <h2>Vélo</h2>
+    <p class="note">Kilomètres par semaine : route, VTT et home trainer.</p>
+    <div class="card"><div class="chart" id="ch-velo"></div></div>
+  </section>
+</section>
+
+<section>
+  <h2>Puissance au home trainer</h2>
+  <p class="note">Puissance moyenne de chaque séance de 20 minutes et plus. FTP mesurée à 272 W lors du test du 15 mai 2026.</p>
+  <div class="leg"><span><i style="background:var(--velo);border-radius:50%"></i>Une séance</span><span><i class="ln" style="background:var(--fg)"></i>Moyenne des 5 dernières</span><span><i class="ln" style="background:var(--renfo)"></i>FTP 272 W</span></div>
+  <div class="card"><div class="chart" id="ch-watts"></div></div>
+</section>
+
+<section>
+  <h2>Compétitions</h2>
+  <p class="note">Depuis le premier dossard en juillet 2025.</p>
+  <div class="races" id="races"></div>
+</section>
+
+<footer id="foot"></footer>
+</main>
+<script>window.PUB = {"maj": "2026-12-16", "tot": [{"periode": "Depuis juillet 2025", "heures": 720.4, "nat_km": 258.9, "velo_km": 11822.6, "cap_km": 1090.2, "seances": 752}, {"periode": "2026", "heures": 518.5, "nat_km": 184.1, "velo_km": 8415, "cap_km": 841.8, "seances": 550}, {"periode": "2027", "heures": 0, "nat_km": 0, "velo_km": 0, "cap_km": 0, "seances": 0}], "sem": [{"s": "2025-06-30", "nat": 1.05, "velo": 3.4, "cap": 0.82, "renfo": 0, "autre": 1.58, "tot": 6.86, "nk": 1.3, "vk": 101.58, "ck": 10.06, "cl": 10.06}, {"s": "2025-07-07", "nat": 0.59, "velo": 3.36, "cap": 0.35, "renfo": 0, "autre": 0, "tot": 4.31, "nk": 0, "vk": 89.72, "ck": 3.62, "cl": 3.62}, {"s": "2025-07-14", "nat": 0.99, "velo": 7.58, "cap": 0.32, "renfo": 0, "autre": 1.26, "tot": 10.14, "nk": 2.5, "vk": 196.28, "ck": 3.43, "cl": 3.43}, {"s": "2025-07-21", "nat": 1.41, "velo": 7.65, "cap": 1.31, "renfo": 0, "autre": 1.24, "tot": 11.6, "nk": 2, "vk": 187.07, "ck": 14.36, "cl": 7.55}, {"s": "2025-07-28", "nat": 1.77, "velo": 11.02, "cap": 0, "renfo": 0, "autre": 0, "tot": 12.8, "nk": 3.95, "vk": 261.95, "ck": 0, "cl": 0}, {"s": "2025-08-04", "nat": 1.74, "velo": 8.44, "cap": 0, "renfo": 0, "autre": 0, "tot": 10.17, "nk": 3.41, "vk": 182.42, "ck": 0, "cl": 0}, {"s": "2025-08-11", "nat": 0.99, "velo": 23.38, "cap": 0.53, "renfo": 0, "autre": 0.46, "tot": 25.36, "nk": 1.5, "vk": 697.55, "ck": 6.37, "cl": 6.37}, {"s": "2025-08-18", "nat": 2.43, "velo": 0.1, "cap": 0.78, "renfo": 0, "autre": 1.01, "tot": 4.31, "nk": 5, "vk": 2.11, "ck": 10.03, "cl": 10.03}, {"s": "2025-08-25", "nat": 0.85, "velo": 9.25, "cap": 1.33, "renfo": 1.37, "autre": 0.21, "tot": 13.02, "nk": 2.1, "vk": 290.11, "ck": 17.17, "cl": 11.41}, {"s": "2025-09-01", "nat": 1.52, "velo": 5.4, "cap": 0.97, "renfo": 0, "autre": 0.29, "tot": 8.18, "nk": 3.33, "vk": 176.71, "ck": 12.47, "cl": 7.17}, {"s": "2025-09-08", "nat": 1.68, "velo": 4.33, "cap": 1.25, "renfo": 0, "autre": 0, "tot": 7.26, "nk": 3.75, "vk": 128.29, "ck": 15.64, "cl": 11.63}, {"s": "2025-09-15", "nat": 0.84, "velo": 3.95, "cap": 0, "renfo": 0.63, "autre": 0.17, "tot": 5.59, "nk": 2.03, "vk": 131.36, "ck": 0, "cl": 0}, {"s": "2025-09-22", "nat": 1.84, "velo": 0.33, "cap": 0.53, "renfo": 0, "autre": 2.87, "tot": 5.57, "nk": 2.15, "vk": 8.56, "ck": 6.01, "cl": 6.01}, {"s": "2025-09-29", "nat": 1.65, "velo": 4.15, "cap": 2.36, "renfo": 0, "autre": 0.89, "tot": 9.05, "nk": 3.18, "vk": 130.56, "ck": 29.06, "cl": 15.16}, {"s": "2025-10-06", "nat": 1.92, "velo": 4.75, "cap": 0.26, "renfo": 0, "autre": 2.06, "tot": 8.98, "nk": 3.53, "vk": 114.16, "ck": 3.01, "cl": 3.01}, {"s": "2025-10-13", "nat": 0.85, "velo": 2.18, "cap": 2.2, "renfo": 0, "autre": 0.37, "tot": 5.6, "nk": 1.75, "vk": 68.02, "ck": 26.56, "cl": 13.54}, {"s": "2025-10-20", "nat": 1.95, "velo": 0, "cap": 1.01, "renfo": 0, "autre": 0.53, "tot": 3.49, "nk": 3.75, "vk": 0, "ck": 11.88, "cl": 7.87}, {"s": "2025-10-27", "nat": 1.47, "velo": 3.77, "cap": 0.56, "renfo": 0, "autre": 0.35, "tot": 6.16, "nk": 2.83, "vk": 78.32, "ck": 7.01, "cl": 7.01}, {"s": "2025-11-03", "nat": 1.81, "velo": 1.78, "cap": 0.97, "renfo": 0, "autre": 0.3, "tot": 4.86, "nk": 3.75, "vk": 53.35, "ck": 11.51, "cl": 11.51}, {"s": "2025-11-10", "nat": 1.99, "velo": 2.96, "cap": 1.19, "renfo": 0, "autre": 0.41, "tot": 6.56, "nk": 4.5, "vk": 91.07, "ck": 14.16, "cl": 14.16}, {"s": "2025-11-17", "nat": 2.12, "velo": 2.33, "cap": 1.04, "renfo": 0.81, "autre": 0, "tot": 6.3, "nk": 5.05, "vk": 65.71, "ck": 12.5, "cl": 8.41}, {"s": "2025-11-24", "nat": 0.64, "velo": 0, "cap": 0, "renfo": 0, "autre": 0.27, "tot": 0.91, "nk": 2.05, "vk": 0, "ck": 0, "cl": 0}, {"s": "2025-12-01", "nat": 0.96, "velo": 1.72, "cap": 1.4, "renfo": 0.69, "autre": 0, "tot": 4.76, "nk": 2, "vk": 54.08, "ck": 16.06, "cl": 8.51}, {"s": "2025-12-08", "nat": 1.71, "velo": 6.77, "cap": 0, "renfo": 0, "autre": 0.38, "tot": 8.86, "nk": 3.3, "vk": 160.76, "ck": 0, "cl": 0}, {"s": "2025-12-15", "nat": 2.13, "velo": 2.98, "cap": 0, "renfo": 0, "autre": 1.08, "tot": 6.19, "nk": 4.6, "vk": 51.15, "ck": 0, "cl": 0}, {"s": "2025-12-22", "nat": 0.72, "velo": 2.94, "cap": 0.52, "renfo": 0, "autre": 0, "tot": 4.18, "nk": 1.5, "vk": 86.68, "ck": 7.01, "cl": 7.01}, {"s": "2025-12-29", "nat": 0, "velo": 0, "cap": 0.87, "renfo": 0, "autre": 0, "tot": 0.87, "nk": 0, "vk": 0, "ck": 10.52, "cl": 10.52}, {"s": "2026-01-05", "nat": 0.89, "velo": 0, "cap": 0.69, "renfo": 0, "autre": 0, "tot": 1.59, "nk": 2, "vk": 0, "ck": 8.17, "cl": 4.17}, {"s": "2026-01-12", "nat": 0.87, "velo": 5.32, "cap": 0, "renfo": 1.41, "autre": 0.88, "tot": 8.47, "nk": 2, "vk": 119.92, "ck": 0, "cl": 0}, {"s": "2026-01-19", "nat": 0.96, "velo": 6.64, "cap": 0.89, "renfo": 0, "autre": 0, "tot": 8.48, "nk": 2.25, "vk": 164.94, "ck": 10.01, "cl": 10.01}, {"s": "2026-01-26", "nat": 2.12, "velo": 5.36, "cap": 0.62, "renfo": 0, "autre": 0, "tot": 8.1, "nk": 4.9, "vk": 157.61, "ck": 7.01, "cl": 7.01}, {"s": "2026-02-02", "nat": 1.02, "velo": 8.52, "cap": 0, "renfo": 0, "autre": 3.71, "tot": 13.25, "nk": 2.7, "vk": 197.74, "ck": 0, "cl": 0}, {"s": "2026-02-09", "nat": 1.94, "velo": 0, "cap": 2.34, "renfo": 0, "autre": 0.8, "tot": 5.09, "nk": 5.5, "vk": 0, "ck": 25, "cl": 14.31}, {"s": "2026-02-16", "nat": 1.65, "velo": 6.36, "cap": 1.79, "renfo": 0, "autre": 0, "tot": 9.8, "nk": 4.05, "vk": 162.7, "ck": 20.63, "cl": 7.43}, {"s": "2026-02-23", "nat": 2.01, "velo": 3.05, "cap": 1.98, "renfo": 0, "autre": 0, "tot": 7.04, "nk": 5.15, "vk": 107.64, "ck": 22.07, "cl": 15.4}, {"s": "2026-03-02", "nat": 1.83, "velo": 7.25, "cap": 2.76, "renfo": 0, "autre": 0, "tot": 11.84, "nk": 4, "vk": 233.41, "ck": 33.66, "cl": 13.01}, {"s": "2026-03-09", "nat": 3.09, "velo": 4.61, "cap": 0.62, "renfo": 0, "autre": 2.03, "tot": 10.35, "nk": 6.8, "vk": 127.2, "ck": 7.02, "cl": 7.02}, {"s": "2026-03-16", "nat": 0.84, "velo": 0, "cap": 0.33, "renfo": 0, "autre": 0, "tot": 1.17, "nk": 2.05, "vk": 0, "ck": 3.34, "cl": 3.34}, {"s": "2026-03-23", "nat": 3.54, "velo": 4.55, "cap": 0.67, "renfo": 0, "autre": 0.37, "tot": 9.13, "nk": 7.5, "vk": 117.82, "ck": 7.26, "cl": 7.26}, {"s": "2026-03-30", "nat": 2.02, "velo": 5.15, "cap": 1.48, "renfo": 0, "autre": 1.59, "tot": 10.25, "nk": 4.55, "vk": 158.57, "ck": 18.12, "cl": 12.06}, {"s": "2026-04-06", "nat": 1.69, "velo": 7.8, "cap": 3.18, "renfo": 0, "autre": 2.17, "tot": 14.85, "nk": 4, "vk": 210.18, "ck": 39.2, "cl": 21.12}, {"s": "2026-04-13", "nat": 1.82, "velo": 5.4, "cap": 0.42, "renfo": 0, "autre": 2.26, "tot": 9.9, "nk": 4.35, "vk": 131.53, "ck": 4.73, "cl": 4.73}, {"s": "2026-04-20", "nat": 1.81, "velo": 5.51, "cap": 2.83, "renfo": 0, "autre": 1.55, "tot": 11.7, "nk": 4.5, "vk": 168.49, "ck": 31.06, "cl": 18.04}, {"s": "2026-04-27", "nat": 2.8, "velo": 4.59, "cap": 1.22, "renfo": 0, "autre": 1.64, "tot": 10.25, "nk": 5.52, "vk": 147.43, "ck": 15.28, "cl": 12.31}, {"s": "2026-05-04", "nat": 1.87, "velo": 4.06, "cap": 0.06, "renfo": 0.56, "autre": 0, "tot": 6.54, "nk": 4.7, "vk": 134.41, "ck": 0, "cl": 0}, {"s": "2026-05-11", "nat": 1.09, "velo": 3.98, "cap": 0, "renfo": 0.52, "autre": 3.71, "tot": 9.3, "nk": 3, "vk": 140.66, "ck": 0, "cl": 0}, {"s": "2026-05-18", "nat": 1.6, "velo": 9.09, "cap": 0.47, "renfo": 0, "autre": 0.39, "tot": 11.55, "nk": 4.11, "vk": 298.05, "ck": 4.51, "cl": 4.51}, {"s": "2026-05-25", "nat": 1.59, "velo": 13.51, "cap": 0.83, "renfo": 0, "autre": 0, "tot": 15.94, "nk": 4, "vk": 405.01, "ck": 9.51, "cl": 5}, {"s": "2026-06-01", "nat": 1.61, "velo": 1.91, "cap": 2.28, "renfo": 0, "autre": 1.41, "tot": 7.21, "nk": 4.2, "vk": 59.7, "ck": 23.25, "cl": 21.27}, {"s": "2026-06-08", "nat": 2.68, "velo": 4.28, "cap": 0, "renfo": 0.79, "autre": 0, "tot": 7.74, "nk": 6.7, "vk": 119.24, "ck": 0, "cl": 0}, {"s": "2026-06-15", "nat": 2.57, "velo": 3.76, "cap": 0, "renfo": 0.6, "autre": 1.52, "tot": 8.45, "nk": 6.33, "vk": 142.2, "ck": 0, "cl": 0}, {"s": "2026-06-22", "nat": 2.3, "velo": 8.51, "cap": 0.42, "renfo": 0, "autre": 0, "tot": 11.22, "nk": 4.21, "vk": 253.79, "ck": 4.02, "cl": 4.02}, {"s": "2026-06-29", "nat": 1.88, "velo": 8.49, "cap": 0.46, "renfo": 0.88, "autre": 1.19, "tot": 12.89, "nk": 5, "vk": 288.28, "ck": 4.45, "cl": 4.45}, {"s": "2026-07-06", "nat": 0.95, "velo": 0, "cap": 0.63, "renfo": 0.62, "autre": 0, "tot": 2.19, "nk": 0, "vk": 0, "ck": 6.15, "cl": 3.11}, {"s": "2026-07-13", "nat": 1.36, "velo": 0, "cap": 1.21, "renfo": 1.16, "autre": 0, "tot": 3.72, "nk": 1.02, "vk": 0, "ck": 12.1, "cl": 4.05}, {"s": "2026-07-20", "nat": 0.86, "velo": 3.76, "cap": 1.23, "renfo": 0.5, "autre": 0.26, "tot": 6.61, "nk": 2, "vk": 112.48, "ck": 12.16, "cl": 4.15}, {"s": "2026-07-27", "nat": 0, "velo": 2.56, "cap": 1.29, "renfo": 0.77, "autre": 2.93, "tot": 7.55, "nk": 0, "vk": 97.07, "ck": 13.13, "cl": 5.1}, {"s": "2026-08-03", "nat": 0, "velo": 5.3, "cap": 1.34, "renfo": 0.98, "autre": 3.35, "tot": 10.96, "nk": 0, "vk": 179.31, "ck": 14.03, "cl": 5}, {"s": "2026-08-10", "nat": 0.84, "velo": 9.78, "cap": 1.47, "renfo": 0.73, "autre": 3.34, "tot": 16.16, "nk": 2, "vk": 311.77, "ck": 15.04, "cl": 5.02}, {"s": "2026-08-17", "nat": 0.86, "velo": 8.38, "cap": 1.35, "renfo": 1.23, "autre": 4.5, "tot": 16.32, "nk": 2, "vk": 291.67, "ck": 15.14, "cl": 5.31}, {"s": "2026-08-24", "nat": 1.05, "velo": 4.67, "cap": 1.53, "renfo": 0.92, "autre": 3.32, "tot": 11.49, "nk": 2, "vk": 130.41, "ck": 16.61, "cl": 5.55}, {"s": "2026-08-31", "nat": 0.88, "velo": 9.09, "cap": 1.64, "renfo": 0.86, "autre": 4.75, "tot": 17.22, "nk": 2, "vk": 309.45, "ck": 18.44, "cl": 6.33}, {"s": "2026-09-07", "nat": 1.76, "velo": 8.04, "cap": 1.84, "renfo": 0.94, "autre": 0, "tot": 12.57, "nk": 4.2, "vk": 241.98, "ck": 20.02, "cl": 6.83}, {"s": "2026-09-14", "nat": 1.7, "velo": 6.24, "cap": 2.06, "renfo": 0.91, "autre": 0.83, "tot": 11.74, "nk": 4.2, "vk": 208.18, "ck": 22.22, "cl": 8.56}, {"s": "2026-09-21", "nat": 1.61, "velo": 6.91, "cap": 2.16, "renfo": 0.99, "autre": 1.43, "tot": 13.11, "nk": 4.2, "vk": 197.85, "ck": 23.11, "cl": 9.21}, {"s": "2026-09-28", "nat": 1.81, "velo": 8.43, "cap": 2.32, "renfo": 0.91, "autre": 1.66, "tot": 15.13, "nk": 4.6, "vk": 269.48, "ck": 24.69, "cl": 10.03}, {"s": "2026-10-05", "nat": 2.06, "velo": 9.53, "cap": 2.36, "renfo": 0.91, "autre": 0.11, "tot": 14.97, "nk": 4.6, "vk": 265.94, "ck": 25.39, "cl": 10.31}, {"s": "2026-10-12", "nat": 1.93, "velo": 7.43, "cap": 2.71, "renfo": 0.96, "autre": 1.66, "tot": 14.69, "nk": 5, "vk": 211.81, "ck": 28.67, "cl": 11.11}, {"s": "2026-10-19", "nat": 1.68, "velo": 8.01, "cap": 2.8, "renfo": 0.93, "autre": 0, "tot": 13.42, "nk": 4.5, "vk": 256.66, "ck": 30.53, "cl": 12.07}, {"s": "2026-10-26", "nat": 1.51, "velo": 6.03, "cap": 3.02, "renfo": 0.91, "autre": 0, "tot": 11.47, "nk": 3.5, "vk": 177.71, "ck": 33.1, "cl": 13.02}, {"s": "2026-11-02", "nat": 1.64, "velo": 6.22, "cap": 2.23, "renfo": 0.98, "autre": 0, "tot": 11.07, "nk": 4, "vk": 191.17, "ck": 25.02, "cl": 10.07}, {"s": "2026-11-09", "nat": 1.76, "velo": 5.95, "cap": 3.19, "renfo": 0.94, "autre": 1.61, "tot": 13.44, "nk": 4.5, "vk": 198, "ck": 34.52, "cl": 13.51}, {"s": "2026-11-16", "nat": 1.71, "velo": 6.39, "cap": 3.38, "renfo": 0.93, "autre": 1.76, "tot": 14.16, "nk": 4.5, "vk": 153.2, "ck": 36.1, "cl": 14.01}, {"s": "2026-11-23", "nat": 0.91, "velo": 3.24, "cap": 3.36, "renfo": 0.94, "autre": 1.59, "tot": 10.04, "nk": 2.5, "vk": 106.34, "ck": 36.91, "cl": 13.71}, {"s": "2026-11-30", "nat": 1.51, "velo": 5.58, "cap": 2.73, "renfo": 0.94, "autre": 0, "tot": 10.76, "nk": 4, "vk": 206, "ck": 27.71, "cl": 9.65}, {"s": "2026-12-07", "nat": 1.78, "velo": 6.18, "cap": 3.64, "renfo": 0.94, "autre": 1.73, "tot": 14.27, "nk": 4.7, "vk": 202, "ck": 38.13, "cl": 16.16}, {"s": "2026-12-14", "nat": 0, "velo": 1.6, "cap": 1.3, "renfo": 0, "autre": 0.49, "tot": 3.39, "nk": 0, "vk": 50, "ck": 14.54, "cl": 8.01}], "ef": [{"d": "2025-08-11", "km": 6.37, "p": 297}, {"d": "2025-08-28", "km": 5.76, "p": 280}, {"d": "2025-09-08", "km": 11.63, "p": 293}, {"d": "2025-09-25", "km": 6.01, "p": 317}, {"d": "2025-09-30", "km": 8.01, "p": 310}, {"d": "2025-10-14", "km": 7.37, "p": 319}, {"d": "2025-10-16", "km": 5.65, "p": 309}, {"d": "2025-10-19", "km": 13.54, "p": 283}, {"d": "2025-10-22", "km": 7.87, "p": 305}, {"d": "2025-10-30", "km": 7.01, "p": 290}, {"d": "2025-11-04", "km": 11.51, "p": 303}, {"d": "2025-11-14", "km": 14.16, "p": 303}, {"d": "2025-11-19", "km": 8.41, "p": 292}, {"d": "2025-12-03", "km": 8.51, "p": 302}, {"d": "2025-12-04", "km": 7.55, "p": 326}, {"d": "2025-12-25", "km": 7.01, "p": 264}, {"d": "2025-12-30", "km": 10.52, "p": 297}, {"d": "2026-02-28", "km": 6.67, "p": 349}, {"d": "2026-03-05", "km": 13.01, "p": 291}, {"d": "2026-03-13", "km": 7.02, "p": 319}, {"d": "2026-03-25", "km": 7.26, "p": 334}, {"d": "2026-04-26", "km": 18.04, "p": 352}, {"d": "2026-08-01", "km": 5.1, "p": 353}, {"d": "2026-08-06", "km": 5, "p": 352}, {"d": "2026-08-10", "km": 5.01, "p": 356}, {"d": "2026-08-12", "km": 5.01, "p": 342}, {"d": "2026-08-15", "km": 5.02, "p": 354}, {"d": "2026-08-18", "km": 5.31, "p": 325}, {"d": "2026-08-23", "km": 5.22, "p": 333}, {"d": "2026-08-26", "km": 5.55, "p": 325}, {"d": "2026-08-28", "km": 5.51, "p": 330}, {"d": "2026-08-30", "km": 5.55, "p": 342}, {"d": "2026-09-01", "km": 6.11, "p": 299}, {"d": "2026-09-04", "km": 6.33, "p": 324}, {"d": "2026-09-06", "km": 6, "p": 337}, {"d": "2026-09-10", "km": 6.53, "p": 330}, {"d": "2026-09-12", "km": 6.83, "p": 347}, {"d": "2026-09-16", "km": 8.56, "p": 326}, {"d": "2026-09-19", "km": 7.61, "p": 377}, {"d": "2026-09-23", "km": 9.21, "p": 347}, {"d": "2026-09-27", "km": 7.88, "p": 370}, {"d": "2026-09-28", "km": 8.3, "p": 347}, {"d": "2026-09-30", "km": 10.03, "p": 342}, {"d": "2026-10-02", "km": 6.36, "p": 318}, {"d": "2026-10-05", "km": 8.06, "p": 346}, {"d": "2026-10-09", "km": 7.02, "p": 315}, {"d": "2026-10-11", "km": 10.31, "p": 340}, {"d": "2026-10-12", "km": 8.55, "p": 344}, {"d": "2026-10-14", "km": 9.01, "p": 328}, {"d": "2026-10-17", "km": 11.11, "p": 347}, {"d": "2026-10-19", "km": 9.06, "p": 316}, {"d": "2026-10-22", "km": 9.4, "p": 343}, {"d": "2026-10-24", "km": 12.07, "p": 332}, {"d": "2026-10-26", "km": 10.03, "p": 343}, {"d": "2026-10-29", "km": 13.02, "p": 321}, {"d": "2026-10-31", "km": 10.05, "p": 322}, {"d": "2026-11-03", "km": 8.04, "p": 348}, {"d": "2026-11-07", "km": 6.91, "p": 323}, {"d": "2026-11-09", "km": 10.6, "p": 350}, {"d": "2026-11-12", "km": 10.41, "p": 313}, {"d": "2026-11-14", "km": 13.51, "p": 333}, {"d": "2026-11-16", "km": 11.27, "p": 338}, {"d": "2026-11-21", "km": 14.01, "p": 351}, {"d": "2026-11-23", "km": 12.51, "p": 352}, {"d": "2026-11-29", "km": 10.69, "p": 348}, {"d": "2026-12-01", "km": 9.04, "p": 345}, {"d": "2026-12-03", "km": 9.02, "p": 338}, {"d": "2026-12-05", "km": 9.65, "p": 346}, {"d": "2026-12-07", "km": 10.44, "p": 350}, {"d": "2026-12-10", "km": 11.53, "p": 354}, {"d": "2026-12-12", "km": 16.16, "p": 332}], "watts": [{"d": "2026-05-14", "w": 207, "min": 61, "n": "Zwift - Pacer Group Ride"}, {"d": "2026-05-14", "w": 220, "min": 28, "n": "Zwift - Whole Lotta Lava"}, {"d": "2026-05-15", "w": 153, "min": 21, "n": "Zwift - Volcano Circuit"}, {"d": "2026-05-16", "w": 203, "min": 87, "n": "Zwift - Amalgam"}, {"d": "2026-08-31", "w": 182, "min": 90, "n": "MyWoosh - Z1/2 récup"}, {"d": "2026-09-17", "w": 215, "min": 39, "n": "Tour de Corse (VO2)"}, {"d": "2026-09-22", "w": 185, "min": 48, "n": "MyWhoosh - Active Recovery"}, {"d": "2026-10-08", "w": 226, "min": 109, "n": "MyWhoosh - Tri Endurance #2"}, {"d": "2026-10-10", "w": 170, "min": 20, "n": "MyWhoosh - Récup"}, {"d": "2026-10-10", "w": 203, "min": 118, "n": "MyWhoosh - Tri Endurance #1"}, {"d": "2026-10-20", "w": 199, "min": 21, "n": "MyWhoosh - MyBunch 2/2"}, {"d": "2026-10-20", "w": 215, "min": 72, "n": "MyWhoosh - Endurance 12's"}, {"d": "2026-10-23", "w": 207, "min": 72, "n": "MyWhoosh - 40/20's"}, {"d": "2026-11-04", "w": 230, "min": 41, "n": "MyWhoosh - Four by Four @FTP"}, {"d": "2026-11-05", "w": 221, "min": 37, "n": "MyWhoosh - Tempo Express"}, {"d": "2026-11-05", "w": 203, "min": 37, "n": "Train with Tadej Community ride"}, {"d": "2026-11-07", "w": 190, "min": 60, "n": "MyWhoosh - Small Hills, Long Roads"}, {"d": "2026-11-11", "w": 208, "min": 139, "n": "MyWhoosh - Z2 + intensités"}, {"d": "2026-11-13", "w": 177, "min": 60, "n": "MyWhoosh - Seeblick Spin"}, {"d": "2026-11-15", "w": 184, "min": 142, "n": "MyWhoosh - Al Wathba-L"}, {"d": "2026-11-18", "w": 163, "min": 96, "n": "MyWhoosh - Tour Of Hegra"}, {"d": "2026-11-20", "w": 165, "min": 55, "n": "MyWhoosh - Downtown LA"}, {"d": "2026-11-20", "w": 214, "min": 60, "n": "MyWhoosh - Tri Endurance #2"}, {"d": "2026-11-25", "w": 198, "min": 50, "n": "MyWhoosh - Push the sky away"}, {"d": "2026-11-27", "w": 195, "min": 124, "n": "MyWhoosh - San Francisco Spin"}, {"d": "2026-12-02", "w": 189, "min": 91, "n": "MyWhoosh - Endurance #8"}, {"d": "2026-12-04", "w": 205, "min": 60, "n": "MyWhoosh - The Infected Hour"}, {"d": "2026-12-06", "w": 196, "min": 184, "n": "Zwift - Pacer Groupe Ride"}, {"d": "2026-12-10", "w": 211, "min": 47, "n": "MyWhoosh - What must be done"}, {"d": "2026-12-11", "w": 200, "min": 64, "n": "MyWhoosh - Heart of Switzerland"}, {"d": "2026-12-12", "w": 185, "min": 110, "n": "MyWhoosh - Paris Classic"}, {"d": "2026-12-13", "w": 175, "min": 151, "n": "MyWhoosh - Hudayriyat Octopus Loop"}, {"d": "2026-12-15", "w": 147, "min": 92, "n": "MyWhoosh - Récup"}], "comps": [{"date": "2025-07-14", "nom": "Triathlon XS de Normandie", "court": "Tri XS", "sports": "nat,velo,cap", "type": "course", "resultat": "Format XS"}, {"date": "2025-10-05", "nom": "Rotary Tour du Bouchon", "court": "Rotary Tour du Bouchon", "sports": "cap", "type": "course", "resultat": "15,2 km en 1 h 11"}, {"date": "2026-04-12", "nom": "Semi-marathon de Rueil", "court": "Semi Rueil", "sports": "cap", "type": "course", "resultat": "21,1 km en 1 h 32"}, {"date": "2026-06-07", "nom": "Tri des Lacs", "court": "Tri des Lacs", "sports": "nat,velo,cap", "type": "course", "resultat": "Distance half : 5 h 19, 217e sur 517"}, {"date": "2026-09-03", "nom": "BFP, BLAKK Fast Pack", "court": "BFP", "sports": "velo", "type": "course", "resultat": "101 km à vélo en 2 h 21"}, {"date": "2026-10-04", "nom": "TTT Quatuor Normand", "court": "TTT", "sports": "velo", "type": "course", "resultat": "Contre-la-montre par équipes"}, {"date": "2026-05-15", "nom": "Test FTP rampe (272 W)", "court": "FTP 272 W", "sports": "velo", "type": "test", "resultat": ""}, {"date": "2026-09-14", "nom": "Test VMA", "court": "Test VMA", "sports": "cap", "type": "test", "resultat": ""}, {"date": "2026-12-14", "nom": "Test VMA", "court": "Test VMA", "sports": "cap", "type": "test", "resultat": ""}]};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const P = window.PUB;
+const nf = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0}), nf1 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1});
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const css = (v) => `var(--${v})`;
+const hm = (x) => { const m = Math.round(x * 60); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+const pace = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const D = (s) => new Date(s + 'T00:00:00Z');
+const n0 = new Date(), today = new Date(Date.UTC(n0.getFullYear(), n0.getMonth(), n0.getDate()));
+const fr = d3.timeFormatLocale({dateTime: '%A %e %B %Y', date: '%d/%m/%Y', time: '%H:%M', periods: ['', ''], days: ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'], shortDays: ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'], months: ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], shortMonths: ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.']});
+const fMon = fr.utcFormat('%b %y'), fDay = fr.utcFormat('%d/%m/%Y'), fLong = fr.utcFormat('%e %B %Y');
+
+// Comptes à rebours
+const debut = D('2025-07-01');
+for (const [k, d] of [['paris', '2027-04-04'], ['nice', '2027-09-12']]) {
+  const end = D(d), left = Math.max(0, Math.round((end - today) / 864e5));
+  document.getElementById('cd-' + k).textContent = nf.format(left);
+  document.querySelector('#bar-' + k + ' i').style.width = Math.min(100, Math.max(0, (today - debut) / (end - debut) * 100)).toFixed(1) + '%';
+}
+
+// Cumuls
+const subs = ['depuis le premier triathlon', 'année en cours', 'à partir du 1er janvier'];
+document.getElementById('cum').innerHTML = '<div class="row hd"><span class="sp"></span><span>Temps total</span><span><i class="dot" style="background:var(--nat)"></i>km nagés</span><span><i class="dot" style="background:var(--velo)"></i>km vélo</span><span><i class="dot" style="background:var(--cap)"></i>km course</span></div>' +
+  P.tot.map((t, i) => `<div class="row${i ? '' : ' main'}"><div class="lb"><b>${esc(t.periode)}</b>${subs[i]}</div><div class="v">${nf.format(t.heures)}<small>h</small></div><div class="v">${(t.nat_km < 100 ? nf1 : nf).format(t.nat_km)}<small>km</small></div><div class="v">${nf.format(t.velo_km)}<small>km</small></div><div class="v">${nf.format(t.cap_km)}<small>km</small></div></div>`).join('');
+
+// Compétitions
+const courses = P.comps.filter((c) => c.type === 'course').sort((a, b) => a.date < b.date ? 1 : -1);
+const col = {nat: 'nat', velo: 'velo', cap: 'cap'};
+document.getElementById('races').innerHTML = courses.map((c) => { const t = D(c.date); return `<div class="card race"><div class="d">${fr.utcFormat('%d')(t)}<small>${esc(fr.utcFormat('%b %Y')(t))}</small></div><div><b>${esc(c.nom)}</b><p>${esc(c.resultat || '')}</p><div class="sp">${String(c.sports).split(',').map((s) => `<i class="dot" style="background:var(--${col[s] || 'autre'})"></i>`).join('')}</div></div></div>`; }).join('');
+document.getElementById('foot').textContent = 'Chiffres arrêtés au ' + fLong(D(P.maj)).trim() + ', mis à jour chaque dimanche. Données de montre COROS et Strava.';
+
+// Outils graphiques
+const weeks = P.sem.map((w) => ({...w, t: D(w.s)}));
+const wkKey = (dt) => { const t = D(dt); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return t.toISOString().slice(0, 10); };
+const bandX = (x) => (dt) => { const v = x(wkKey(dt)); return v == null ? null : v + x.bandwidth() / 2; };
+const comps = (sport) => P.comps.filter((c) => sport ? String(c.sports).includes(sport) : c.type === 'course');
+function marks(svg, xOf, list, top, bottom, W) {
+  const pts = list.map((c) => ({...c, px: xOf(c.date)})).filter((c) => c.px != null && !isNaN(c.px)).sort((a, b) => a.px - b.px);
+  const lastEnd = [-1e9, -1e9, -1e9]; const g = svg.append('g');
+  pts.forEach((c) => {
+    const w = c.court.length * 6 + 6, right = c.px + w > W - 4, x0 = right ? c.px - w : c.px;
+    let lv = lastEnd.findIndex((e) => e < x0); if (lv < 0) lv = 0; lastEnd[lv] = x0 + w;
+    const mk = g.append('g').attr('class', 'mk' + (c.type === 'test' ? ' test' : ''));
+    mk.append('title').text(c.nom);
+    mk.append('line').attr('x1', c.px).attr('x2', c.px).attr('y1', top - 30 + lv * 12).attr('y2', bottom);
+    mk.append('text').attr('x', right ? c.px - 3 : c.px + 3).attr('y', top - 21 + lv * 12).attr('text-anchor', right ? 'end' : 'start').text(c.court);
+  });
+}
+function tipOf(el) {
+  const t = document.createElement('div'); t.className = 'tip'; el.appendChild(t);
+  return {show(x, y, rows) { t.innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join(''); t.style.display = 'block'; const w = t.offsetWidth; t.style.left = Math.max(0, Math.min(el.clientWidth - w, x + 12)) + 'px'; t.style.top = Math.max(0, y - 10) + 'px'; }, hide() { t.style.display = 'none'; }};
+}
+const axisMonths = (svg, x, H, m, W) => {
+  const mo = weeks.filter((d, i) => i === 0 || d.t.getUTCMonth() !== weeks[i - 1].t.getUTCMonth()).filter((d) => d.t.getUTCMonth() % (W < 600 ? 4 : 2) === 0);
+  svg.append('g').attr('class', 'ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(mo.map((d) => d.s)).tickFormat((s) => fMon(D(s))).tickSize(0)).selectAll('text').attr('dy', '1em');
+};
+function weekChart(el, H, keys, yMax, unit, sport, tipRows, extra) {
+  const W = Math.max(280, el.clientWidth), m = {t: 44, r: 10, b: 28, l: 44};
+  const x = d3.scaleBand().domain(weeks.map((d) => d.s)).range([m.l, W - m.r]).padding(0.18);
+  const y = d3.scaleLinear().domain([0, yMax * 1.08 || 1]).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('width', W).attr('height', H);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + ' ' + unit));
+  axisMonths(svg, x, H, m, W);
+  const st = d3.stack().keys(keys.map((k) => k[0]))(weeks);
+  st.forEach((layer, i) => svg.append('g').style('fill', css(keys[i][1])).selectAll('rect').data(layer).join('rect').attr('x', (d) => x(d.data.s)).attr('width', x.bandwidth()).attr('y', (d) => y(d[1])).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1]))));
+  if (extra) extra(svg, x, y);
+  marks(svg, bandX(x), comps(sport), m.t, H - m.b, W);
+  const hov = svg.append('rect').style('fill', 'var(--fg)').style('opacity', 0).attr('y', m.t).attr('height', H - m.t - m.b).attr('width', x.step());
+  el.replaceChildren(svg.node());
+  const tip = tipOf(el);
+  svg.on('pointermove', (ev) => { const [px, py] = d3.pointer(ev); const d = weeks[Math.floor((px - m.l) / x.step())]; if (!d) { tip.hide(); hov.style('opacity', 0); return; } hov.attr('x', x(d.s) - x.step() * x.paddingInner() / 2).style('opacity', .06); tip.show(px, py, [['Semaine du', fDay(d.t)], ...tipRows(d)]); })
+     .on('pointerleave', () => { tip.hide(); hov.style('opacity', 0); });
+}
+const trend = (pts, key, n, gap, agg) => { const out = []; pts.forEach((d, i) => { if (i && (d.t - pts[i - 1].t) / 864e5 > gap) out.push(null); const w = pts.slice(Math.max(0, i - n + 1), i + 1).filter((z) => (d.t - z.t) / 864e5 <= gap * 2); out.push({t: d.t, v: agg(w, (z) => z[key])}); }); return out; };
+function dotChart(el, rows, key, H, yDom, yFmt, color, rFn, sport, trendArgs, tipRows, extra) {
+  const W = Math.max(280, el.clientWidth), m = {t: 44, r: 14, b: 28, l: 48};
+  const x = d3.scaleUtc().domain([d3.utcDay.offset(d3.min(rows, (d) => d.t), -10), today]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(yDom).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('width', W).attr('height', H);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(yFmt));
+  svg.append('g').attr('class', 'ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(fMon).tickSize(0)).selectAll('text').attr('dy', '1em');
+  if (extra) extra(svg, x, y, W, m);
+  marks(svg, (dt) => x(D(dt)), sport, m.t, H - m.b, W);
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.t)).attr('cy', (d) => y(d[key])).attr('r', rFn).style('fill', css(color)).style('opacity', .6);
+  svg.append('path').datum(trend(rows, key, ...trendArgs)).attr('d', d3.line().defined((d) => d).x((d) => x(d.t)).y((d) => y(d.v)).curve(d3.curveMonotoneX)).style('fill', 'none').style('stroke', css('fg')).style('stroke-width', 2);
+  el.replaceChildren(svg.node());
+  const tip = tipOf(el); const del = d3.Delaunay.from(rows, (d) => x(d.t), (d) => y(d[key]));
+  svg.on('pointermove', (ev) => { const [px, py] = d3.pointer(ev); const d = rows[del.find(px, py)]; if (d) tip.show(px, py, tipRows(d)); }).on('pointerleave', () => tip.hide());
+}
+
+const ef = P.ef.map((r) => ({...r, t: D(r.d)}));
+const wt = P.watts.map((r) => ({...r, t: D(r.d)}));
+const rKm = d3.scaleSqrt().domain([5, d3.max(ef, (d) => d.km)]).range([2.5, 6.5]);
+const draws = {
+  'ch-volume': (el) => weekChart(el, 340, [['nat', 'nat'], ['velo', 'velo'], ['cap', 'cap'], ['renfo', 'renfo'], ['autre', 'autre']], d3.max(weeks, (d) => d.tot), 'h', null,
+    (d) => [['Total', hm(d.tot)], ['Natation', hm(d.nat) + ' · ' + nf1.format(d.nk) + ' km'], ['Vélo', hm(d.velo) + ' · ' + nf.format(d.vk) + ' km'], ['Course', hm(d.cap) + ' · ' + nf1.format(d.ck) + ' km'], ['Renfo', hm(d.renfo)], ['Autres', hm(d.autre)]]),
+  'ch-cap': (el) => weekChart(el, 280, [['ck', 'cap']], d3.max(weeks, (d) => d.ck), 'km', 'cap', (d) => [['Course', nf1.format(d.ck) + ' km'], ['Plus longue', nf1.format(d.cl) + ' km']],
+    (svg, x, y) => svg.append('g').style('fill', css('fg')).selectAll('circle').data(weeks.filter((d) => d.cl > 0)).join('circle').attr('cx', (d) => x(d.s) + x.bandwidth() / 2).attr('cy', (d) => y(d.cl)).attr('r', Math.min(3, Math.max(1.5, x.bandwidth() / 3)))),
+  'ch-nat': (el) => weekChart(el, 260, [['nk', 'nat']], d3.max(weeks, (d) => d.nk), 'km', 'nat', (d) => [['Distance', nf1.format(d.nk) + ' km'], ['Temps', hm(d.nat)]]),
+  'ch-velo': (el) => weekChart(el, 260, [['vk', 'velo']], d3.max(weeks, (d) => d.vk), 'km', 'velo', (d) => [['Distance', nf.format(d.vk) + ' km'], ['Temps', hm(d.velo)]]),
+  'ch-ef': (el) => dotChart(el, ef, 'p', 290, [d3.max(ef, (d) => d.p) + 10, d3.min(ef, (d) => d.p) - 10], (v) => pace(v), 'cap', (d) => rKm(d.km), comps('cap').filter((c) => c.type === 'course'), [5, 45, d3.median],
+    (d) => [[fDay(d.t), ''], ['Distance', nf1.format(d.km) + ' km'], ['Allure', pace(d.p) + ' /km']],
+    (svg, x, y, W, m) => svg.append('text').attr('x', m.l + 4).attr('y', m.t + 12).text('plus rapide ↑')),
+  'ch-watts': (el) => dotChart(el, wt, 'w', 270, [Math.min(100, d3.min(wt, (d) => d.w)), Math.max(272, d3.max(wt, (d) => d.w)) * 1.05], (v) => v + ' W', 'velo', () => 4, comps('velo').filter((c) => c.type === 'course'), [5, 60, d3.mean],
+    (d) => [[fDay(d.t), d.n], ['Durée', hm(d.min / 60)], ['Puissance', d.w + ' W · ' + Math.round(d.w / 272 * 100) + ' % FTP']],
+    (svg, x, y, W, m) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(272)).attr('y2', y(272)).style('stroke', css('renfo')).style('stroke-dasharray', '5 4'); svg.append('text').attr('x', W - m.r).attr('y', y(272) - 5).attr('text-anchor', 'end').style('fill', css('renfo')).text('FTP 272 W'); })
+};
+for (const [id, fn] of Object.entries(draws)) {
+  const el = document.getElementById(id);
+  const run = () => { try { fn(el); } catch (e) { el.textContent = 'Graphique indisponible.'; } };
+  new ResizeObserver(() => { if (el._w !== el.clientWidth) { el._w = el.clientWidth; run(); } }).observe(el);
+}
+}
+</script>
+</body>
+</html>
