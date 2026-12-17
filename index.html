@@ -145,7 +145,7 @@ const fr = d3.timeFormatLocale({dateTime: '%A %e %B %Y', date: '%d/%m/%Y', time:
 const fMon = fr.utcFormat('%b %y'), fDay = fr.utcFormat('%d/%m/%Y'), fLong = fr.utcFormat('%e %B %Y');
 
 // Comptes à rebours
-const debut = D('2025-07-01');
+const debut = D('2026-09-01'); // départ des barres : rentrée de septembre 2026
 for (const [k, d] of [['paris', '2027-04-04'], ['nice', '2027-09-12']]) {
   const end = D(d), left = Math.max(0, Math.round((end - today) / 864e5));
   document.getElementById('cd-' + k).textContent = nf.format(left);
